@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
         - name: app
-          image: hello-service:1.0.0
+          image: codingkiddo/hello-service:1.0.0
           ports: [{ name: http, containerPort: 8080 }]
           env:
             - { name: OTEL_SERVICE_NAME, value: hello-service }
