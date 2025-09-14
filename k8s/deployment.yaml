@@ -1,0 +1,24 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: hello-service, labels: { app: hello-service } }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: hello-service } }
+  template:
+    metadata:
+      labels: { app: hello-service }
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+        prometheus.io/path: "/actuator/prometheus"
+    spec:
+      containers:
+        - name: app
+          image: hello-service:1.0.0
+          ports: [{ name: http, containerPort: 8080 }]
+          env:
+            - { name: OTEL_SERVICE_NAME, value: hello-service }
+            - { name: OTEL_EXPORTER_OTLP_ENDPOINT, value: http://tempo.observability.svc.cluster.local:4317 }
+            - { name: OTEL_EXPORTER_OTLP_PROTOCOL, value: grpc }
+          readinessProbe: { httpGet: { path: /actuator/health/readiness, port: 8080 }, initialDelaySeconds: 10, periodSeconds: 10 }
+          livenessProbe: { httpGet: { path: /actuator/health/liveness, port: 8080 }, initialDelaySeconds: 20, periodSeconds: 20 }
